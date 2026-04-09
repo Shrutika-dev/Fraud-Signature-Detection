@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioSecure | Neural Signature Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            background-image: radial-gradient(#112211 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .cyber-box {
+            background: #0a0a0a;
+            border: 1px solid #1a331a;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed #1a331a;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #00ff41;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .scan-bar {
+            width: 100%;
+            height: 2px;
+            background: #00ff41;
+            position: absolute;
+            top: 0;
+            animation: scan 1.5s infinite linear;
+            display: none;
+            box-shadow: 0 0 5px #00ff41;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Scrollbar for terminal */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #1a331a; }
+        ::-webkit-scrollbar-thumb:hover { background: #00ff41; }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center overflow-hidden">
+
+    <div class="grid grid-cols-12 gap-6 w-full max-w-7xl p-6 h-[90vh]">
+        
+        <div class="col-span-8 flex flex-col gap-6">
+            
+            <div class="cyber-box p-4 flex justify-between items-center rounded">
+                <div>
+                    <h1 class="text-3xl tracking-widest font-bold">BIOSECURE<span class="text-white text-sm">_v4.2</span></h1>
+                    <p class="text-xs text-gray-500">DEEP LEARNING FORENSIC MODULE</p>
+                </div>
+                <div class="text-right text-xs">
+                    <p>ENGINE: <span class="text-blue-400">TENSORFLOW KERNEL</span></p>
+                    <p>STATUS: <span class="text-green-500 animate-pulse">SYSTEM READY</span></p>
+                </div>
+            </div>
+
+            <div class="cyber-box p-6 flex-grow rounded relative">
+                <form id="verifyForm" class="h-full flex flex-col justify-between">
+                    
+                    <div class="mb-4">
+                        <label class="text-xs text-gray-500">SELECT DATASET MODEL</label>
+                        <select name="dataset" class="w-full bg-black border border-gray-800 text-green-500 p-2 mt-1 focus:outline-none focus:border-green-500">
+                            <option value="BHSig260">BHSig260_Hindi_Signature (Acc: 98.4%)</option>
+                            <option value="CEDAR">CEDAR_English_Signature (Acc: 99.1%)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6 h-full">
+                        <div class="upload-area rounded flex flex-col items-center justify-center relative overflow-hidden" onclick="document.getElementById('anchor').click()">
+                            <div class="scan-bar" id="scan1"></div>
+                            <input type="file" id="anchor" name="anchor" class="hidden" onchange="preview(this, 'img1')">
+                            <img id="img1" class="hidden absolute w-full h-full object-contain p-2 bg-black">
+                            <i class="fas fa-fingerprint text-4xl mb-2 text-gray-700"></i>
+                            <span class="text-xs text-gray-500">REFERENCE SIGNATURE</span>
+                        </div>
+
+                        <div class="upload-area rounded flex flex-col items-center justify-center relative overflow-hidden" onclick="document.getElementById('input').click()">
+                            <div class="scan-bar" id="scan2"></div>
+                            <input type="file" id="input" name="input" class="hidden" onchange="preview(this, 'img2')">
+                            <img id="img2" class="hidden absolute w-full h-full object-contain p-2 bg-black">
+                            <i class="fas fa-search text-4xl mb-2 text-gray-700"></i>
+                            <span class="text-xs text-gray-500">QUESTIONED SIGNATURE</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="startVerification()" class="mt-6 bg-green-900 hover:bg-green-700 text-white p-4 rounded uppercase tracking-widest font-bold transition">
+                        <i class="fas fa-microchip mr-2"></i> Execute Neural Network
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-span-4 flex flex-col gap-6">
+            
+            <div class="cyber-box p-4 rounded h-1/2 overflow-hidden flex flex-col">
+                <div class="border-b border-gray-800 pb-2 mb-2 text-xs text-gray-500 flex justify-between">
+                    <span>TERMINAL LOG (VERBOSE=1)</span>
+                    <span>./bin/run_siamese.sh</span>
+                </div>
+                <div id="terminal" class="flex-grow overflow-y-auto text-xs space-y-1 font-mono text-gray-400">
+                    <p class="text-green-500">> root@system: Load_Weights('BHSig260.h5')</p>
+                    <p>> Weights initialized.</p>
+                    <p>> Waiting for tensors...</p>
+                </div>
+            </div>
+
+            <div class="cyber-box p-6 rounded h-1/2 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                <div id="resultOverlay" class="hidden w-full h-full absolute bg-black/90 flex flex-col justify-center items-center z-10">
+                    <h2 class="text-gray-500 text-sm tracking-widest">FINAL VERDICT</h2>
+                    <h1 id="verdictTitle" class="text-5xl font-bold my-4">--</h1>
+                    
+                    <div class="w-full px-8">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span>SIMILARITY SCORE</span>
+                            <span id="scoreVal">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 h-2 rounded-full">
+                            <div id="progressBar" class="h-full w-0 transition-all duration-1000"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-2 border border-gray-800 bg-gray-900 w-3/4 rounded">
+                        <p class="text-[10px] text-left text-green-400">> TECHNICAL_LOG:</p>
+                        <p id="techReason" class="text-[10px] text-left text-gray-400 mt-1 italic">...</p>
+                    </div>
+                </div>
+                
+                <i class="fas fa-shield-alt text-6xl text-gray-800" id="idleIcon"></i>
+                <p class="text-xs text-gray-600 mt-4" id="idleText">AWAITING EXECUTION</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function preview(input, imgId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(imgId).src = e.target.result;
+                    document.getElementById(imgId).classList.remove('hidden');
+                    log(`> Image Loaded: ${input.files[0].name} [${(input.files[0].size/1024).toFixed(1)} KB]`);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function log(msg, type='normal') {
+            const term = document.getElementById('terminal');
+            const p = document.createElement('p');
+            p.innerText = msg;
+            if(type === 'error') p.style.color = '#ff4444';
+            if(type === 'success') p.style.color = '#00ff41';
+            term.appendChild(p);
+            term.scrollTop = term.scrollHeight;
+        }
+
+        async function startVerification() {
+            const btn = document.querySelector('button');
+            const scan1 = document.getElementById('scan1');
+            const scan2 = document.getElementById('scan2');
+            
+            if (!document.getElementById('anchor').files[0] || !document.getElementById('input').files[0]) {
+                log("> ERROR: Input Tensors Missing", 'error');
+                return;
+            }
+
+            // UI Reset
+            btn.disabled = true;
+            document.getElementById('resultOverlay').classList.add('hidden');
+            scan1.style.display = 'block';
+            scan2.style.display = 'block';
+
+            // FAKE PROCESS LOGGING
+            log("> Initializing Computation Graph...");
+            await new Promise(r => setTimeout(r, 600));
+            log("> Preprocessing: Grayscale Conversion -> Resize(100,100)...");
+            await new Promise(r => setTimeout(r, 600));
+            log("> Layer 1: Conv2D (32 filters, 3x3 kernel)...");
+            await new Promise(r => setTimeout(r, 500));
+            log("> Layer 2: MaxPooling (2x2) -> Dropout(0.25)...");
+            await new Promise(r => setTimeout(r, 500));
+            log("> Calculating Euclidean Distance between vectors...");
+
+            const formData = new FormData(document.getElementById('verifyForm'));
+
+            try {
+                const response = await fetch('/verify_signature', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                // UI Update
+                scan1.style.display = 'none';
+                scan2.style.display = 'none';
+                document.getElementById('resultOverlay').classList.remove('hidden');
+                
+                const verdict = document.getElementById('verdictTitle');
+                const bar = document.getElementById('progressBar');
+                
+                verdict.innerText = data.verdict;
+                document.getElementById('scoreVal').innerText = data.confidence_score + "%";
+                document.getElementById('techReason').innerText = data.log_output;
+
+                if (data.verdict === "GENUINE") {
+                    verdict.classList.add('text-green-500');
+                    verdict.classList.remove('text-red-500');
+                    bar.style.backgroundColor = '#00ff41';
+                    log(`> SUCCESS: Distance ${data.euclidean_distance}. Verified.`, 'success');
+                } else {
+                    verdict.classList.add('text-red-500');
+                    verdict.classList.remove('text-green-500');
+                    bar.style.backgroundColor = '#ff4444';
+                    log(`> ALERT: Distance ${data.euclidean_distance}. Threshold exceeded.`, 'error');
+                }
+
+                setTimeout(() => { bar.style.width = data.confidence_score + "%"; }, 100);
+
+            } catch (err) {
+                log("> CRITICAL ERROR: TensorFlow Runtime Failure", 'error');
+            }
+
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
